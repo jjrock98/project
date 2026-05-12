@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+// src/context/CartContext.tsx
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 import type { CartItem, Product } from '../types';
 
 interface CartContextValue {
@@ -14,11 +15,20 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  // Inicializamos con lo que haya en localStorage para no perder el pedido
+  const [items, setItems] = useState<CartItem[]>(() => {
+    const saved = localStorage.getItem('cart');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(items));
+  }, [items]);
 
   const addItem = useCallback((product: Product, type: 'dozen' | 'halfDozen') => {
     const price = type === 'dozen' ? product.priceDozen : product.priceHalfDozen;
     const label = type === 'dozen' ? 'Docena' : 'Media Docena';
+    
     setItems(prev => {
       const existing = prev.find(i => i.product._id === product._id && i.type === type);
       if (existing) {

@@ -1,3 +1,4 @@
+// sanity-studio/schemas/product.js
 export default {
   name: 'product',
   title: 'Producto',
@@ -10,6 +11,12 @@ export default {
       validation: Rule => Rule.required(),
     },
     {
+      name: 'slug',
+      title: 'Slug',
+      type: 'slug',
+      options: { source: 'name', maxLength: 96 },
+    },
+    {
       name: 'description',
       title: 'Descripción',
       type: 'text',
@@ -17,7 +24,8 @@ export default {
     },
     {
       name: 'stock',
-      title: 'Stock disponible',
+      title: 'Stock disponible (Cantidad)',
+      description: 'Ingresa la cantidad de unidades en stock. Si es 0, aparecerá como Sin Stock.',
       type: 'number',
       initialValue: 0,
       validation: Rule => Rule.required().min(0),
@@ -37,7 +45,7 @@ export default {
     {
       name: 'colors',
       title: 'Colores disponibles',
-      description: 'Ingresá colores en formato HEX (ej: #FF5733) o nombre CSS (ej: red)',
+      description: 'Ingresá colores en formato HEX (ej: #FF5733) o nombre CSS (ej: red, black)',
       type: 'array',
       of: [{ type: 'string' }],
     },
@@ -49,13 +57,6 @@ export default {
         {
           type: 'image',
           options: { hotspot: true },
-          fields: [
-            {
-              name: 'alt',
-              title: 'Texto alternativo',
-              type: 'string',
-            },
-          ],
         },
       ],
       validation: Rule => Rule.max(5),
@@ -70,24 +71,9 @@ export default {
     {
       name: 'whatsappMessage',
       title: 'Mensaje personalizado de pedido anticipado',
-      description: 'Si está vacío, se usará un mensaje genérico',
       type: 'text',
       rows: 3,
       hidden: ({ document }) => !document?.byOrder,
     },
   ],
-  preview: {
-    select: {
-      title: 'name',
-      media: 'images.0',
-      stock: 'stock',
-    },
-    prepare({ title, media, stock }) {
-      return {
-        title,
-        media,
-        subtitle: `Stock: ${stock ?? 0}`,
-      };
-    },
-  },
 };

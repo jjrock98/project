@@ -1,5 +1,7 @@
+// src/components/ProductCard.tsx
 import { MessageCircle, Package, ShoppingCart } from 'lucide-react';
-import ImageGallery from './ImageGallery';
+// Asegúrate de que ImageGallery esté adaptado también si tiene un fondo blanco duro
+import ImageGallery from './ImageGallery'; 
 import type { Product } from '../types';
 import { useCart } from '../context/CartContext';
 
@@ -26,14 +28,14 @@ export default function ProductCard({ product }: ProductCardProps) {
   const hasImages = product.images && product.images.length > 0;
 
   return (
-    <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-300 flex flex-col">
+    <div className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition-all duration-300 flex flex-col">
       {/* Image gallery */}
       <div className="p-3 pb-0">
         {hasImages ? (
           <ImageGallery images={product.images} productName={product.name} />
         ) : (
-          <div className="w-full aspect-square bg-gray-50 rounded-xl flex items-center justify-center">
-            <Package size={40} className="text-gray-300" />
+          <div className="w-full aspect-square bg-gray-50 dark:bg-gray-700 rounded-xl flex items-center justify-center">
+            <Package size={40} className="text-gray-300 dark:text-gray-500" />
           </div>
         )}
       </div>
@@ -41,22 +43,22 @@ export default function ProductCard({ product }: ProductCardProps) {
       {/* Content */}
       <div className="p-4 flex flex-col flex-1 gap-3">
         {/* Name */}
-        <h3 className="font-semibold text-gray-900 text-base leading-snug">{product.name}</h3>
+        <h3 className="font-semibold text-gray-900 dark:text-white text-base leading-snug">{product.name}</h3>
 
         {/* Description */}
         {product.description && (
-          <p className="text-sm text-gray-500 leading-relaxed line-clamp-3">{product.description}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-3">{product.description}</p>
         )}
 
         {/* Colors */}
         {product.colors && product.colors.length > 0 && (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-gray-400 font-medium">Colores:</span>
+            <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">Colores:</span>
             {product.colors.map((color, i) => (
               <span
                 key={i}
                 title={color}
-                className="w-5 h-5 rounded-full border-2 border-white shadow-sm ring-1 ring-gray-200 flex-shrink-0"
+                className="w-5 h-5 rounded-full border-2 border-white dark:border-gray-800 shadow-sm ring-1 ring-gray-200 dark:ring-gray-600 flex-shrink-0"
                 style={{ backgroundColor: color }}
               />
             ))}
@@ -66,7 +68,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         {/* Stock badge */}
         <div className="flex items-center gap-1.5">
           <div className={`w-2 h-2 rounded-full ${product.stock > 0 ? 'bg-emerald-400' : 'bg-red-400'}`} />
-          <span className={`text-xs font-medium ${product.stock > 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+          <span className={`text-xs font-medium ${product.stock > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}`}>
             {product.stock > 0 ? `${product.stock} en stock` : 'Sin stock'}
           </span>
         </div>
@@ -74,9 +76,10 @@ export default function ProductCard({ product }: ProductCardProps) {
         {/* Spacer */}
         <div className="flex-1" />
 
-        {/* Pricing & actions */}
+        {/* Pricing & actions - AQUÍ ESTÁN LOS DOS BOTONES CONECTADOS */}
         {product.stock > 0 ? (
           <div className="space-y-2 mt-auto">
+            {/* Botón 1: Docena */}
             <button
               onClick={() => addItem(product, 'dozen')}
               className="w-full flex items-center justify-between bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors"
@@ -85,17 +88,19 @@ export default function ProductCard({ product }: ProductCardProps) {
                 <ShoppingCart size={15} />
                 Docena
               </span>
-              <span>{formatPrice(product.priceDozen)}</span>
+              <span>{formatPrice(product.priceDozen || 0)}</span>
             </button>
+            
+            {/* Botón 2: Media Docena */}
             <button
               onClick={() => addItem(product, 'halfDozen')}
-              className="w-full flex items-center justify-between bg-white hover:bg-amber-50 active:bg-amber-100 border-2 border-amber-500 text-amber-700 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors"
+              className="w-full flex items-center justify-between bg-white dark:bg-gray-800 hover:bg-amber-50 dark:hover:bg-gray-700 active:bg-amber-100 border-2 border-amber-500 text-amber-700 dark:text-amber-500 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors"
             >
               <span className="flex items-center gap-2">
                 <ShoppingCart size={15} />
                 Media Docena
               </span>
-              <span>{formatPrice(product.priceHalfDozen)}</span>
+              <span>{formatPrice(product.priceHalfDozen || 0)}</span>
             </button>
           </div>
         ) : product.byOrder ? (
@@ -107,7 +112,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             Consultar pedido anticipado
           </button>
         ) : (
-          <div className="w-full flex items-center justify-center bg-gray-100 text-gray-400 px-4 py-2.5 rounded-xl text-sm font-medium mt-auto cursor-not-allowed select-none">
+          <div className="w-full flex items-center justify-center bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 px-4 py-2.5 rounded-xl text-sm font-medium mt-auto cursor-not-allowed select-none">
             Sin stock disponible
           </div>
         )}

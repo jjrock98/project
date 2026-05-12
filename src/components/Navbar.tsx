@@ -1,111 +1,77 @@
 import { useState } from 'react';
-import { Menu, X, ShoppingBag, ChevronDown } from 'lucide-react';
+import { Menu, X, ShoppingBag, Moon, Sun } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { useCart } from '../context/CartContext';
 
-type Page = 'catalog' | 'contacts';
+type Page = 'catalog' | 'contacts' | 'cart';
 
 interface NavbarProps {
-  currentPage: Page;
+  currentPage: 'catalog' | 'contacts';
   onNavigate: (page: Page) => void;
 }
 
 export default function Navbar({ currentPage, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-
-  const handleNav = (page: Page) => {
-    onNavigate(page);
-    setMobileOpen(false);
-    setDropdownOpen(false);
-  };
+  const { isDark, toggleTheme } = useTheme();
+  const { totalItems } = useCart();
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <button
-            onClick={() => handleNav('catalog')}
-            className="flex items-center gap-2 group"
-          >
-            <div className="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center">
-              <ShoppingBag size={18} className="text-white" />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-gray-900 group-hover:text-amber-600 transition-colors">
-              Claros Importados
-            </span>
-          </button>
-
-          {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-1">
-            <div className="relative">
-              <button
-                onMouseEnter={() => setDropdownOpen(true)}
-                onMouseLeave={() => setDropdownOpen(false)}
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                  currentPage === 'catalog'
-                    ? 'bg-amber-50 text-amber-700'
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                }`}
-              >
-                Menú
-                <ChevronDown size={14} className={`transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
-              </button>
-              {dropdownOpen && (
-                <div
-                  onMouseEnter={() => setDropdownOpen(true)}
-                  onMouseLeave={() => setDropdownOpen(false)}
-                  className="absolute top-full right-0 mt-1 w-44 bg-white border border-gray-100 rounded-xl shadow-lg py-1 z-50"
-                >
-                  <button
-                    onClick={() => handleNav('catalog')}
-                    className={`w-full text-left px-4 py-2.5 text-sm font-medium transition-colors ${
-                      currentPage === 'catalog' ? 'text-amber-600 bg-amber-50' : 'text-gray-700 hover:bg-gray-50'
-                    }`}
-                  >
-                    Catálogo
-                  </button>
-                  <button
-                    onClick={() => handleNav('contacts')}
-                    className={`w-full text-left px-4 py-2.5 text-sm font-medium transition-colors ${
-                      currentPage === 'contacts' ? 'text-amber-600 bg-amber-50' : 'text-gray-700 hover:bg-gray-50'
-                    }`}
-                  >
-                    Contactos
-                  </button>
-                </div>
-              )}
-            </div>
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 shadow-sm transition-colors">
+      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+        
+        {/* Logo */}
+        <button onClick={() => onNavigate('catalog')} className="flex items-center gap-2">
+          <div className="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center text-white">
+            <ShoppingBag size={18} />
           </div>
+          <span className="text-xl font-bold dark:text-white">Claros Importados</span>
+        </button>
 
-          {/* Mobile toggle */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
-          >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100 py-2">
-          <button
-            onClick={() => handleNav('catalog')}
-            className={`w-full text-left px-6 py-3 text-sm font-medium transition-colors ${
-              currentPage === 'catalog' ? 'text-amber-600 bg-amber-50' : 'text-gray-700 hover:bg-gray-50'
-            }`}
+        {/* Desktop Menu */}
+        <div className="hidden md:flex items-center gap-6">
+          <button 
+            onClick={() => onNavigate('catalog')}
+            className={`${currentPage === 'catalog' ? 'text-amber-600' : 'text-gray-600 dark:text-gray-300'}`}
           >
             Catálogo
           </button>
-          <button
-            onClick={() => handleNav('contacts')}
-            className={`w-full text-left px-6 py-3 text-sm font-medium transition-colors ${
-              currentPage === 'contacts' ? 'text-amber-600 bg-amber-50' : 'text-gray-700 hover:bg-gray-50'
-            }`}
+          <button 
+            onClick={() => onNavigate('contacts')}
+            className={`${currentPage === 'contacts' ? 'text-amber-600' : 'text-gray-600 dark:text-gray-300'}`}
           >
             Contactos
+          </button>
+          
+          <div className="h-6 w-[1px] bg-gray-200 dark:bg-gray-600" />
+
+          {/* Iconos de acción */}
+          <button onClick={toggleTheme} className="text-gray-600 dark:text-gray-300">
+            {isDark ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+          
+          <button onClick={() => onNavigate('cart')} className="relative text-gray-600 dark:text-gray-300">
+            <ShoppingBag size={22} />
+            {totalItems > 0 && (
+              <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                {totalItems}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Toggle */}
+        <button className="md:hidden dark:text-white" onClick={() => setMobileOpen(!mobileOpen)}>
+          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+
+      {/* Mobile Menu Content */}
+      {mobileOpen && (
+        <div className="md:hidden bg-white dark:bg-gray-800 p-4 space-y-4 border-t dark:border-gray-700">
+          <button onClick={() => {onNavigate('catalog'); setMobileOpen(false)}} className="block w-full text-left dark:text-white">Catálogo</button>
+          <button onClick={() => {onNavigate('contacts'); setMobileOpen(false)}} className="block w-full text-left dark:text-white">Contactos</button>
+          <button onClick={toggleTheme} className="flex items-center gap-2 dark:text-white">
+            {isDark ? <Sun size={20} /> : <Moon size={20} />} {isDark ? 'Modo Claro' : 'Modo Oscuro'}
           </button>
         </div>
       )}
